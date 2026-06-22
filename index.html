@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>השוואת רכבים חשמליים 2026 — מחקר מקיף · 13 דגמים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e17; --bg-2:#0f1521; --surface:#141b29; --surface-2:#1a2333; --surface-3:#222d40;
+  --border:#27324a; --border-light:#33415d;
+  --text:#eef2f8; --text-2:#aab6cc; --text-3:#6b7892;
+  --accent:#e23b3b; --accent-2:#ff5a5a; --gold:#f5c451;
+  --green:#37d39b; --amber:#f5a623; --red:#ef4f5b; --blue:#4d8df6; --purple:#9b7bf0;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 18px 50px -12px rgba(0,0,0,.65);
+  --maxw:1280px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Heebo',system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(226,59,59,.10), transparent 60%),
+    radial-gradient(900px 500px at 10% 0%, rgba(77,141,246,.08), transparent 55%),
+    var(--bg);
+  color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+.num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
+/* progress */
+#progress{position:fixed;top:0;inset-inline-start:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));z-index:200;transition:width .1s}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(10,14,23,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;gap:18px;height:62px}
+.brand{font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.nav-links{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.nav-links a{padding:8px 13px;border-radius:999px;color:var(--text-2);font-size:.88rem;font-weight:500;transition:.2s}
+.nav-links a:hover{background:var(--surface-2);color:var(--text)}
+@media(max-width:860px){.nav-links{display:none}}
+
+/* HERO */
+.hero{padding:60px 0 26px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border-light);padding:7px 16px;border-radius:999px;font-size:.82rem;color:var(--text-2);font-weight:500;margin-bottom:22px}
+.eyebrow .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hero h1{font-size:clamp(2.1rem,5.5vw,3.7rem);font-weight:900;line-height:1.1;letter-spacing:-1px;background:linear-gradient(180deg,#fff,#9fb0cc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{max-width:700px;margin:18px auto 0;color:var(--text-2);font-size:1.08rem}
+
+/* insights strip */
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:34px}
+.ins{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:15px 12px;text-align:center}
+.ins .label{font-size:.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px}
+.ins b{display:block;font-size:1.18rem;font-weight:800;color:#fff;margin-top:5px}
+.ins span{font-size:.78rem;color:var(--accent-2);font-weight:600}
+
+/* SECTION */
+.section{padding:50px 0}
+.sec-head{margin-bottom:28px}
+.sec-head .kick{color:var(--accent-2);font-weight:700;font-size:.82rem;letter-spacing:1px}
+.sec-head h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;letter-spacing:-.5px;margin-top:6px}
+.sec-head p{color:var(--text-2);margin-top:8px;max-width:740px}
+
+/* WEIGHT TUNER */
+.tuner{background:linear-gradient(135deg,rgba(77,141,246,.08),rgba(155,123,240,.06)),var(--surface);border:1px solid var(--border-light);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.tuner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 26px;margin-top:6px}
+.slider{}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.slider .top b{font-weight:600;font-size:.95rem}
+.slider .top .pct{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--accent-2);font-size:.9rem}
+.slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:var(--surface-3);outline:none}
+.slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent-2);cursor:pointer;box-shadow:0 0 0 4px rgba(255,90,90,.18);transition:.15s}
+.slider input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.slider input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:var(--accent-2);cursor:pointer;box-shadow:0 0 0 4px rgba(255,90,90,.18)}
+.tuner-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap;gap:12px}
+.btn{background:var(--surface-3);border:1px solid var(--border-light);color:var(--text);padding:10px 18px;border-radius:10px;font-weight:600;font-size:.9rem;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--surface-2);border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-2)}
+.tuner-foot .note{color:var(--text-3);font-size:.84rem}
+
+/* WINNER */
+.winner{background:linear-gradient(135deg,rgba(245,196,81,.14),rgba(226,59,59,.10)),var(--surface);border:1px solid rgba(245,196,81,.35);border-radius:var(--radius);padding:28px;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.winner::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at 90% 0,rgba(245,196,81,.18),transparent);pointer-events:none}
+.winner .crown{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--gold),#e0a93a);display:grid;place-items:center;flex-shrink:0;box-shadow:0 10px 30px -6px rgba(245,196,81,.5)}
+.winner .crown svg{width:32px;height:32px;color:#241a05}
+.winner h3{font-size:1.5rem;font-weight:900}
+.winner .label{color:var(--gold);font-weight:700;font-size:.8rem;letter-spacing:1px}
+.winner p{color:var(--text-2);margin-top:6px;max-width:560px;font-size:.92rem}
+.winner .bigscore{text-align:center;flex-shrink:0}
+.winner .bigscore b{font-size:2.8rem;font-weight:900;line-height:1;background:linear-gradient(180deg,var(--gold),#d9982f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.winner .bigscore span{font-size:.76rem;color:var(--text-3);display:block}
+@media(max-width:720px){.winner{grid-template-columns:1fr;text-align:center}.winner .crown{margin:0 auto}}
+
+/* TOGGLE */
+.toggle{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;gap:4px;margin-bottom:20px}
+.toggle button{background:none;border:none;color:var(--text-2);font-size:.9rem;font-weight:600;padding:9px 18px;border-radius:9px;transition:.2s}
+.toggle button.active{background:var(--accent);color:#fff;box-shadow:0 6px 18px -6px var(--accent)}
+
+/* RANKING */
+.rank-list{display:flex;flex-direction:column;gap:10px}
+.rank-row{display:grid;grid-template-columns:48px 1fr 130px 60px;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 18px;transition:.25s;cursor:pointer;position:relative;overflow:hidden}
+.rank-row:hover{border-color:var(--border-light);transform:translateX(-4px);background:var(--surface-2)}
+.rank-row .rnk{font-size:1.4rem;font-weight:900;color:var(--text-3);text-align:center}
+.rank-row.top1 .rnk{color:var(--gold)}.rank-row.top2 .rnk{color:#cfd8e8}.rank-row.top3 .rnk{color:#d6a06a}
+.rank-row .meta b{font-size:1.05rem;font-weight:700;display:block}
+.rank-row .meta span{font-size:.78rem;color:var(--text-3)}
+.rank-row .bar-wrap{height:9px;background:var(--surface-3);border-radius:99px;overflow:hidden}
+.rank-row .bar{height:100%;border-radius:99px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.rank-row .sc{font-size:1.4rem;font-weight:900;text-align:center}
+.brandbar{position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px}
+@media(max-width:640px){.rank-row{grid-template-columns:38px 1fr 56px;gap:12px}.rank-row .bar-wrap{display:none}}
+
+/* CHART TABS */
+.chart-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chart-tabs button{background:var(--surface);border:1px solid var(--border);color:var(--text-2);padding:9px 16px;border-radius:10px;font-weight:600;font-size:.88rem;transition:.2s}
+.chart-tabs button.active{background:var(--surface-3);color:#fff;border-color:var(--accent-2)}
+.chart{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.cbar-row{display:grid;grid-template-columns:130px 1fr 70px;align-items:center;gap:12px;margin-bottom:9px}
+.cbar-row .nm{font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbar-track{height:22px;background:var(--surface-3);border-radius:7px;overflow:hidden}
+.cbar-fill{height:100%;border-radius:7px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.cbar-row .val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.85rem;text-align:start}
+.cbar-row.best .nm{color:var(--green);font-weight:700}
+.chart-note{color:var(--text-3);font-size:.8rem;margin-top:14px}
+@media(max-width:520px){.cbar-row{grid-template-columns:96px 1fr 56px;gap:8px}.cbar-row .nm{font-size:.78rem}}
+
+/* FILTER BAR */
+.filterbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 40px 11px 14px;color:var(--text);font-family:inherit;font-size:.92rem;outline:none;transition:.2s}
+.search input:focus{border-color:var(--accent-2)}
+.search svg{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--text-3)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--border);color:var(--text-2);padding:8px 13px;border-radius:99px;font-size:.83rem;font-weight:600;transition:.2s}
+.chip:hover{border-color:var(--border-light)}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* CARDS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:.25s;display:flex;flex-direction:column}
+.card:hover{border-color:var(--border-light);box-shadow:var(--shadow);transform:translateY(-3px)}
+.card.hidden{display:none}
+.card.selected{border-color:var(--blue);box-shadow:0 0 0 2px rgba(77,141,246,.4)}
+.card-top{padding:20px 20px 16px;border-bottom:1px solid var(--border);position:relative}
+.card-top .gradbar{position:absolute;top:0;inset-inline:0;height:3px}
+.card-rank{position:absolute;top:16px;inset-inline-end:18px;font-size:.76rem;font-weight:700;color:var(--text-3);background:var(--surface-3);padding:3px 10px;border-radius:8px}
+.card h3{font-size:1.3rem;font-weight:800;line-height:1.2}
+.card .trim{color:var(--text-3);font-size:.84rem;margin-top:2px}
+.origin{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--surface-3);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:.78rem;font-weight:600;color:var(--text-2)}
+.origin .fl{font-size:.95rem}
+.voice{padding:16px 20px;border-top:1px solid var(--border);background:var(--surface-2)}
+.voice .vh{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-3);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.voice .vh svg{width:16px;height:16px;color:var(--accent-2)}
+.voice .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:480px){.voice .vgrid{grid-template-columns:1fr}}
+.voice .vcol h6{font-size:.8rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.voice .vcol.up h6{color:var(--green)}.voice .vcol.down h6{color:var(--red)}
+.voice ol{list-style:none;counter-reset:v;display:flex;flex-direction:column;gap:7px}
+.voice li{counter-increment:v;font-size:.8rem;color:var(--text-2);display:flex;gap:8px;line-height:1.4}
+.voice li::before{content:counter(v);flex-shrink:0;width:18px;height:18px;border-radius:5px;background:var(--surface-3);color:var(--text);font-size:.7rem;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.voice .up li::before{background:rgba(55,211,155,.18);color:var(--green)}
+.voice .down li::before{background:rgba(239,79,91,.18);color:var(--red)}
+.specs2 .s2.full{grid-column:1 / -1}
+.specs2 .sechead{grid-column:1 / -1;font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--accent-2);font-weight:700;margin-top:6px;border:none;padding:0}
+.card .scores{display:flex;gap:18px;margin-top:14px;align-items:flex-end}
+.card .scores .sb b{font-size:2rem;font-weight:900;line-height:1}
+.card .scores .sb span{font-size:.7rem;color:var(--text-3);display:block;margin-top:2px}
+.card .scores .sb.alt b{font-size:1.4rem;color:var(--text-2)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.badge{font-size:.71rem;font-weight:600;padding:4px 10px;border-radius:7px;background:var(--surface-3);color:var(--text-2);border:1px solid var(--border)}
+.badge.gold{background:rgba(245,196,81,.14);color:var(--gold);border-color:rgba(245,196,81,.3)}
+.badge.warn{background:rgba(239,79,91,.13);color:var(--red);border-color:rgba(239,79,91,.3)}
+.badge.good{background:rgba(55,211,155,.12);color:var(--green);border-color:rgba(55,211,155,.28)}
+
+.card-body{display:grid;grid-template-columns:1fr 200px;gap:0}
+@media(max-width:560px){.card-body{grid-template-columns:1fr}}
+.domains{padding:16px 20px;border-inline-end:1px solid var(--border)}
+.domains h4{font-size:.76rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-3);margin-bottom:12px;font-weight:700}
+.drow{margin-bottom:10px}
+.drow .dhead{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;margin-bottom:3px}
+.drow .dhead b{font-weight:600}
+.drow .dhead .dval{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.82rem}
+.drow .dbar-wrap{height:5px;background:var(--surface-3);border-radius:99px;overflow:hidden}
+.drow .dbar{height:100%;border-radius:99px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.drow .why{font-size:.76rem;color:var(--text-3);margin-top:3px;line-height:1.4}
+.radar-cell{padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface-2)}
+.radar-cell .rtitle{font-size:.72rem;color:var(--text-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+
+/* spec table inside card */
+.specs2{padding:14px 20px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(2,1fr);gap:9px 16px}
+.specs2 .s2{display:flex;justify-content:space-between;font-size:.82rem;border-bottom:1px dashed var(--border);padding-bottom:5px}
+.specs2 .s2 .k{color:var(--text-3)}
+.specs2 .s2 .v{font-weight:600}
+.specs2 .s2 .v.hl{color:var(--accent-2)}
+.specs2 .s2 .v.warn{color:var(--red)}
+
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-top:1px solid var(--border)}
+.pc .col{background:var(--surface);padding:16px}
+.pc .col h5{font-size:.79rem;font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.pc .col h5 svg{width:16px;height:16px;flex-shrink:0}
+.pc .pros h5{color:var(--green)}.pc .cons h5{color:var(--red)}
+.pc ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.pc li{font-size:.81rem;color:var(--text-2);display:flex;gap:7px;line-height:1.4}
+.pc li svg{width:13px;height:13px;flex-shrink:0;margin-top:3px}
+.pc .pros li svg{color:var(--green)}.pc .cons li svg{color:var(--red)}
+@media(max-width:480px){.pc{grid-template-columns:1fr}}
+.take{padding:15px 20px;background:var(--surface-2);border-top:1px solid var(--border);display:flex;gap:11px;align-items:flex-start}
+.take svg{width:19px;height:19px;color:var(--accent-2);flex-shrink:0;margin-top:2px}
+.take p{font-size:.85rem;color:var(--text)}.take p b{color:var(--accent-2)}
+.card-actions{padding:13px 20px;border-top:1px solid var(--border);display:flex;gap:10px}
+.cmpbtn{flex:1;background:var(--surface-3);border:1px solid var(--border-light);color:var(--text-2);padding:9px;border-radius:9px;font-weight:600;font-size:.85rem;transition:.2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.cmpbtn:hover{border-color:var(--blue);color:var(--text)}
+.cmpbtn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cmpbtn svg{width:15px;height:15px}
+
+/* TABLE */
+.table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:1180px;font-size:.85rem}
+th,td{padding:11px 13px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--surface-2);font-weight:700;font-size:.8rem;z-index:2;cursor:pointer;user-select:none;transition:.15s}
+thead th:hover{color:var(--accent-2)}
+thead th .arr{font-size:.7rem;opacity:.5}
+thead th.sorted{color:var(--accent-2)}
+thead th.sorted .arr{opacity:1}
+tbody tr:hover{background:var(--surface-2)}
+th:first-child,td:first-child{position:sticky;inset-inline-start:0;background:var(--surface);text-align:start;font-weight:700;z-index:1;border-inline-end:1px solid var(--border);min-width:150px}
+thead th:first-child{z-index:3;background:var(--surface-2)}
+tbody tr:hover td:first-child{background:var(--surface-2)}
+td.best{position:relative}
+td.best::after{content:"";position:absolute;inset:4px;border:1px solid rgba(55,211,155,.45);border-radius:6px;pointer-events:none}
+td.best .num,td.best{color:var(--green);font-weight:700}
+th.hl{color:var(--accent-2)}
+.tscore{font-family:'JetBrains Mono',monospace;font-weight:700;padding:3px 9px;border-radius:7px;display:inline-block}
+
+/* COMPARE TRAY + MODAL */
+#tray{position:fixed;bottom:0;inset-inline:0;z-index:120;background:rgba(15,21,33,.95);backdrop-filter:blur(14px);border-top:1px solid var(--border-light);transform:translateY(110%);transition:transform .3s;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+#tray.show{transform:none}
+.tray-inner{display:flex;align-items:center;gap:14px;padding:14px 22px;max-width:var(--maxw);margin:0 auto;flex-wrap:wrap}
+.tray-chips{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.tray-chip{background:var(--surface-2);border:1px solid var(--border-light);border-radius:9px;padding:7px 11px;font-size:.84rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.tray-chip button{background:none;border:none;color:var(--text-3);font-size:1.1rem;line-height:1;padding:0}
+.tray-chip button:hover{color:var(--red)}
+#overlay{position:fixed;inset:0;z-index:130;background:rgba(5,8,14,.72);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:30px 16px}
+#overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius);max-width:1000px;width:100%;box-shadow:var(--shadow);margin:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2;border-radius:var(--radius) var(--radius) 0 0}
+.modal-head h3{font-size:1.3rem;font-weight:800}
+.modal-close{width:36px;height:36px;border-radius:9px;background:var(--surface-3);border:1px solid var(--border-light);color:var(--text-2);font-size:1.3rem;line-height:1;display:grid;place-items:center}
+.modal-close:hover{color:var(--red);border-color:var(--red)}
+.modal-body{padding:24px}
+.cmp-radar{display:flex;justify-content:center;margin-bottom:8px}
+.cmp-legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.cmp-legend .lg{display:flex;align-items:center;gap:7px;font-size:.88rem;font-weight:600}
+.cmp-legend .sw{width:14px;height:14px;border-radius:4px}
+.cmp-table{overflow-x:auto}
+.cmp-table table{min-width:auto}
+.cmp-table th:first-child,.cmp-table td:first-child{min-width:120px}
+.cmp-table td.win{color:var(--green);font-weight:700;background:rgba(55,211,155,.07)}
+
+/* VERDICT */
+.verdict{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
+.verdict .pick{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:17px 0;border-bottom:1px solid var(--border)}
+.verdict .pick:last-child{border-bottom:none}
+.verdict .pick .tag{font-weight:800;font-size:.76rem;padding:6px 12px;border-radius:9px;height:max-content;white-space:nowrap}
+.verdict .pick b.name{font-size:1.05rem}
+.verdict .pick p{color:var(--text-2);font-size:.9rem;margin-top:4px}
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px;margin-top:22px}
+.check .ci{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:15px;display:flex;gap:12px}
+.check .ci .n{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem;flex-shrink:0}
+.check .ci p{font-size:.85rem;color:var(--text-2)}.check .ci p b{color:var(--text)}
+
+footer{border-top:1px solid var(--border);padding:32px 0 90px;color:var(--text-3);font-size:.8rem;text-align:center;line-height:1.7}
+.fade{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.fade.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;transition:none}.bar,.dbar,.cbar-fill{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav class="nav"><div class="wrap nav-inner">
+  <div class="brand"><span class="dot"></span> השוואת EV 2026</div>
+  <div class="nav-links">
+    <a href="#tuner">כיוונון אישי</a>
+    <a href="#ranking">דירוג</a>
+    <a href="#charts">גרפים</a>
+    <a href="#cards">דגמים</a>
+    <a href="#table">טבלה</a>
+    <a href="#verdict">החלטה שלי</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><span class="pulse"></span> 13 דגמים · שנתון 2026 · מחקר מאומת · ללא מחיר</span>
+  <h1>איזה רכב חשמלי<br>הכי מתאים לך?</h1>
+  <p class="sub">השוואה אינטראקטיבית מבוססת מפרטים מאומתים, מרווחי גחון אמיתיים וחוות דעת בעלים. כוונן את המשקלים לפי מה שחשוב <b>לך</b> — והדירוג יחושב מחדש בזמן אמת.</p>
+  <div class="insights" id="insights"></div>
+</div></header>
+
+<!-- TUNER -->
+<section class="section" id="tuner" style="padding-top:14px"><div class="wrap fade">
+  <div class="sec-head"><div class="kick">הכי חשוב</div><h2>כוונון אישי של המשקלים</h2>
+  <p>גרור את הסליידרים לפי מה שחשוב לך. ברירת המחדל מבטאת את העדיפויות שאמרת (שטח, גחון, טווח). הדירוג, הגרף והטבלה יתעדכנו מיד.</p></div>
+  <div class="tuner">
+    <div class="tuner-grid" id="sliders"></div>
+    <div class="tuner-foot">
+      <span class="note">המשקלים מנורמלים ל-100% אוטומטית.</span>
+      <button class="btn primary" onclick="resetWeights()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> אפס להמלצה שלי</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- WINNER -->
+<section class="section" style="padding-top:0"><div class="wrap fade">
+  <div class="winner" id="winner"></div>
+</div></section>
+
+<!-- RANKING -->
+<section class="section" id="ranking"><div class="wrap">
+  <div class="sec-head fade"><div class="kick">הדירוג</div><h2>טבלת הדירוג</h2>
+  <p><b>ציון משוקלל</b> — מחושב חי לפי המשקלים שלך. <b>הדירוג האישי שלי</b> — מבט הוליסטי שמשקלל גם סיכון, אמינות מותג ורשת שירות.</p></div>
+  <div class="toggle fade">
+    <button class="active" data-sort="score" onclick="setSort('score',this)">לפי ציון משוקלל (שלך)</button>
+    <button data-sort="personal" onclick="setSort('personal',this)">לפי הדירוג האישי שלי</button>
+  </div>
+  <div class="rank-list" id="rankList"></div>
+</div></section>
+
+<!-- CHARTS -->
+<section class="section" id="charts"><div class="wrap">
+  <div class="sec-head fade"><div class="kick">להראות את ההבדל</div><h2>גרפי השוואה</h2>
+  <p>השוואה ויזואלית של הפרמטרים הקריטיים. הירוק מסמן את המצטיין בכל קטגוריה.</p></div>
+  <div class="chart-tabs fade" id="chartTabs"></div>
+  <div class="chart fade" id="chart"></div>
+</div></section>
+
+<!-- CARDS -->
+<section class="section" id="cards"><div class="wrap">
+  <div class="sec-head fade"><div class="kick">ניתוח מעמיק</div><h2>כרטיס לכל דגם</h2>
+  <p>לכל רכב: תרשים מכ"ם, דירוג מנומק ב-7 תחומים, מפרט מלא מועשר, יתרונות/חסרונות וחוות דעת אישית. לחץ "השווה" כדי להוסיף עד 3 רכבים להשוואה.</p></div>
+  <div class="filterbar fade">
+    <div class="search"><input type="text" id="search" placeholder="חיפוש דגם..." oninput="applyFilter()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="cardGrid"></div>
+</div></section>
+
+<!-- TABLE -->
+<section class="section" id="table"><div class="wrap">
+  <div class="sec-head fade"><div class="kick">כל הנתונים</div><h2>טבלת מפרט מלאה</h2>
+  <p>לחץ על כותרת עמודה למיון. הערכים המצטיינים מודגשים בירוק. גלילה אופקית לכל העמודות.</p></div>
+  <div class="table-scroll fade" id="tableWrap"></div>
+</div></section>
+
+<!-- VERDICT -->
+<section class="section" id="verdict"><div class="wrap">
+  <div class="sec-head fade"><div class="kick">חוות הדעת האישית שלי</div><h2>מה הייתי בוחר</h2></div>
+  <div class="verdict fade">
+    <div class="pick"><span class="tag" style="background:rgba(245,196,81,.16);color:var(--gold)">🏆 הבחירה שלי</span>
+      <div><b class="name">MG S6 Luxury</b><p>הבחירה הכי הגיונית עבורך. מנצח בכל שלוש העדיפויות שלך יחד (גחון 190 מ"מ, טווח אמיתי ~430, מרחב D-SUV), עם נגיעה אנושית — כפתורים פיזיים, נסיעה מעודנת, 5★ NCAP, frunk ואחריות 7 שנים. לא הכי מהיר בטעינה (144kW), אבל החבילה הכי מאוזנת ובוגרת.</p></div></div>
+    <div class="pick"><span class="tag" style="background:rgba(55,211,155,.14);color:var(--green)">בחירה בטוחה</span>
+      <div><b class="name">Toyota C-HR+</b><p>אם אמינות מוכחת ורשת שירות חשובות יותר מגודל — זו ההגנה. היעיל בקבוצה (134Wh/km), משאבת חום סטנדרטית, 8 כריות וגחון מצוין (185 מ"מ). חסרונות: המרחב הפנימי החלש בקבוצה, ודגם ה-BEV עצמו טרם נבחן רשמית ב-NCAP.</p></div></div>
+    <div class="pick"><span class="tag" style="background:rgba(77,141,246,.14);color:var(--blue)">הימור הטכנולוגיה</span>
+      <div><b class="name">BYD Atto 3 EVO 4x4 / Leap Motor C10</b><p>BYD — היחיד עם 4x4, הטעינה הכי מהירה (220kW), 448 כ"ס, frunk 101L וסוללת LFP אמינה (אך EVO טרם נבחן ב-NCAP). Leap C10 — מרווח, ארכיטקטורת 800V, 299 כ"ס, 5★ NCAP וגיבוי Stellantis שמפחית סיכון.</p></div></div>
+    <div class="pick"><span class="tag" style="background:rgba(239,79,91,.13);color:var(--red)">בזהירות</span>
+      <div><b class="name">Skywell ET5</b><p>מרווח ונוח, אבל טעינה איטית מאוד (75kW, ~70 דק' ל-80%) ו<b>עבר בטיחות מדאיג: כוכב אחד ב-C-NCAP (2023)</b> עם כשל חמור בהתנגשות צד, ומעולם לא נבחן ב-Euro NCAP. לוודא בטיחות גרסת 2026 לפני הכל.</p></div></div>
+  </div>
+  <div class="check">
+    <div class="ci fade"><div class="n">1</div><p><b>שבו מאחור</b> ב-MG S6 מול Aion HT מול Aion V — מי מתאים למשפחה.</p></div>
+    <div class="ci fade"><div class="n">2</div><p><b>בדקו מיזוג בקיץ</b> ב-Aion V וב-Aion HT (תלונה חוזרת).</p></div>
+    <div class="ci fade"><div class="n">3</div><p><b>ודאו שנת דגם</b> ב-Zeekr X (MY25 מול MY26) וב-Leap C10 (800V) — יש הבדלי מפרט.</p></div>
+    <div class="ci fade"><div class="n">4</div><p><b>נסו את ה-ADAS</b> — לרוב הסינים התראות חודרניות; ודאו שאפשר לכבות בקלות.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  מבוסס על: מפרטי auto.co.il (הדגמים הספציפיים שסיפקת) + אימות והעשרה ממקורות בינלאומיים (CarsGuide, CarExpert, Autocar, EV-Database, EVKX, Euro NCAP/C-NCAP) וישראליים.<br>
+  <b>הערות דיוק:</b> נתוני "טווח אמיתי" וטווח חורף הם הערכות. NCAP: BYD Atto 3 EVO, Aion HT ו-Toyota C-HR+ חשמלי טרם נבחנו רשמית; Skywell ET5 — C-NCAP כוכב 1 (2023). חלק מהאחריות/זמני טעינה תלויים ביבואן — לאמת מול היבואן בישראל.<br>
+  <span style="opacity:.6">נוצר עבורך · עודכן 22.06.2026</span>
+</div></footer>
+
+<!-- TRAY -->
+<div id="tray"><div class="tray-inner">
+  <span style="font-weight:700;white-space:nowrap">השוואה:</span>
+  <div class="tray-chips" id="trayChips"></div>
+  <button class="btn primary" id="cmpOpen" onclick="openCompare()">פתח השוואה</button>
+  <button class="btn" onclick="clearCompare()">נקה</button>
+</div></div>
+
+<!-- OVERLAY -->
+<div id="overlay" onclick="if(event.target===this)closeCompare()"><div class="modal">
+  <div class="modal-head"><h3>השוואה זה-לצד-זה</h3><button class="modal-close" onclick="closeCompare()">×</button></div>
+  <div class="modal-body" id="cmpBody"></div>
+</div></div>
+
+<script>
+const DOMAINS=["טווח","שטח פנימי","מרווח גחון","חוות דעת","טעינה","נוחות","בטיחות"];
+const DSHORT=["טווח","שטח","גחון","דעת","טעינה","נוחות","בטיחות"];
+const DEFAULT_W=[22,22,14,18,8,8,8];
+let weights=[...DEFAULT_W];
+
+const CARS=[
+ {name:"MG S6",trim:"Luxury · 77kWh · אחורית",hue:18,personal:9.0,
+  d:[9.5,9,10,8,7,7,9],
+  why:["530 WLTP / ~430 ק\"מ אמיתי — הטווח הגבוה בקבוצה.","D-SUV עם תא 493L + frunk ומרחב מצוין מאחור.","190 מ\"מ — מרווח הגחון הגבוה בכל הקבוצה.","ערך, שטח וכפתורים פיזיים; אינפוטיינמנט ללא OTA.","144kW — בינוני, ~36 דק' ל-80%.","מעודן בכביש פתוח, מעט קשיח בעיר.","5★ Euro NCAP (2025), 7 כריות, אחריות 7 שנים."],
+  s:{battery:"77 kWh",rangeW:530,rangeR:430,eff:166,power:245,accel:7.3,drive:"אחורית",clear:190,trunk:493,frunk:"~90 L",wb:284,charge:144,c1080:36,ac:11,heat:"סטנדרטי",tow:1500,seats:5,airbags:7,ncap:"5★ (2025)",warr:"7 שנים",warrBat:"8 שנים",cls:"D-SUV",weight:1908,top:200,v2l:"3.3 kW"},
+  badges:[["מרווח גחון #1","gold"],["טווח אמיתי #1","gold"],["כפתורים פיזיים","good"]],
+  pros:["טווח אמיתי גבוה (~430 ק\"מ)","תא גדול + frunk, מרחב מצוין מאחור","שמר על כפתורים פיזיים","שקט ומעודן בכביש פתוח","5★ NCAP + אחריות 7 שנים"],
+  cons:["טעינה בינונית (144kW)","נסיעה עירונית קצת קשיחה","אינפוטיינמנט ללא OTA","דינמיקה לא מרגשת","אין גלגל חלופי"],
+  take:"<b>הבחירה שלי.</b> הרכב היחיד שמסמן וי על שלוש העדיפויות שלך בו-זמנית, בחבילה מאוזנת ובוגרת."},
+
+ {name:"Leap Motor C10",trim:"Long Range · 81.9kWh · אחורית",hue:200,personal:8.5,
+  d:[9,8.5,9,7,9,6.5,9],
+  why:["סוללה 81.9kWh, 510 WLTP / ~420 אמיתי.","D-SUV מרווח, נוחות מצוינת מאחור.","180 מ\"מ — מרווח גחון גבוה.","ערך + גיבוי Stellantis; ADAS חודרני, ללא כפתורים.","180kW על 800V — טעינה מהירה.","שקט אך נסיעה נוטה לקשיחות.","5★ Euro NCAP (2024)."],
+  s:{battery:"81.9 kWh",rangeW:510,rangeR:420,eff:161,power:299,accel:6.6,drive:"אחורית",clear:180,trunk:435,frunk:"32 L",wb:282,charge:180,c1080:30,ac:11,heat:"סטנדרטי",tow:1500,seats:5,airbags:7,ncap:"5★ (2024)",warr:"משתנה (לאמת)",warrBat:"8 שנים / 160K",cls:"D-SUV",weight:2130,top:190,v2l:"3.3 kW"},
+  badges:[["גיבוי Stellantis","good"],["800V · 299 כ\"ס","good"]],
+  pros:["ערך מעולה (גודל Model Y, ציוד עשיר)","תא מרווח ושקט","יעילות וטווח טובים","רשת שירות Stellantis — פחות סיכון","5★ NCAP"],
+  cons:["ADAS חודרני (משתפר ב-OTA)","הכל במסך מגע, אפס כפתורים","נסיעה קשיחה, היגוי מנותק","באגים בתוכנה","לוודא שמקבלים גרסת MY26 800V"],
+  take:"חבילה גדולה ומשתלמת עם <b>גיבוי יצרן רציני</b> — מעט גולמית, אך בחירה חכמה."},
+
+ {name:"GAC Aion V",trim:"75.3kWh · קדמית",hue:265,personal:8.0,
+  d:[10,8,7.5,6.5,9,7,9],
+  why:["~450 ק\"מ אמיתי — הטווח האמיתי הגבוה בקבוצה.","C-SUV מרווח, מקום מצוין לרגליים מאחור.","166 מ\"מ — בינוני-גבוה.","בנוי היטב; מיזוג חלש ואין Android Auto.","180kW — טעינה מהירה (~25 דק' ל-80%).","שקט ונוח — אך מיזוג חלש בקיץ.","5★ Euro NCAP (2025)."],
+  s:{battery:"75.3 kWh",rangeW:510,rangeR:450,eff:167,power:204,accel:7.9,drive:"קדמית",clear:166,trunk:427,frunk:"אין",wb:277,charge:180,c1080:25,ac:11,heat:"סטנדרטי",tow:"לא מדורג",seats:5,airbags:7,ncap:"5★ (2025)",warr:"8 שנים / 200K",warrBat:"8 שנים",cls:"C-SUV",weight:2280,top:160,v2l:"3.3 kW"},
+  badges:[["טווח אמיתי #1","gold"],["סוללת LFP עמידת אש","good"],["מיזוג חלש","warn"]],
+  pros:["הטווח האמיתי הכי טוב (~450 ק\"מ)","תא מרווח, מקום מצוין מאחור","איכות בנייה מורגשת","אחריות 8 שנים + 5★ NCAP","טעינה מהירה"],
+  cons:["מיזוג אוויר חלש — תלונה #1 (קריטי לקיץ!)","ADAS חודרני","Apple CarPlay בלבד — אין Android Auto","טווח במציאות מתחת ל-WLTP","אין frunk / לא מדורג לגרירה"],
+  take:"הטווח האמיתי הכי טוב + מרחב — אבל <b>חובה לבדוק את המיזוג בקיץ.</b>"},
+
+ {name:"Toyota C-HR+",trim:"Motion · 57.7kWh · קדמית",hue:0,personal:8.7,
+  d:[8.5,6,9.5,8,7.5,8,8.5],
+  why:["458 WLTP, היעיל בקבוצה (134 Wh/km).","תא צפוף, מקום מצומצם מאחור, תא 416L.","185 מ\"מ — שני הגבוה בקבוצה.","אמינות טויוטה מוכחת; דינמיקה משעממת.","150kW — טעינה טובה (~28 דק').","נוח, שקט ומעודן.","8 כריות; אך ה-BEV עצמו טרם נבחן ב-NCAP."],
+  s:{battery:"57.7 kWh",rangeW:458,rangeR:400,eff:134,power:167,accel:8.4,drive:"קדמית",clear:185,trunk:416,frunk:"אין",wb:275,charge:150,c1080:28,ac:11,heat:"סטנדרטי",tow:"לא מדורג",seats:5,airbags:8,ncap:"טרם נבחן (BEV)",warr:"3 שנים (עד 10 עם שירות)",warrBat:"8 שנים (עד 10)",cls:"C-SUV",weight:1810,top:140,v2l:"—"},
+  badges:[["היעיל ביותר","good"],["אמינות מוכחת","good"],["8 כריות","good"]],
+  pros:["יעילות וטווח אמיתי מצוינים","נסיעה נוחה ושקטה","מוניטין אמינות טויוטה (יתרון ענק)","משאבת חום סטנדרטית + 8 כריות","עיצוב קופה-SUV אטרקטיבי"],
+  cons:["תא צפוף ומעט מקום מאחור","תא מטען קטן (416L), אין frunk","היגוי מעורפל, לא מרגש","הספק צנוע (167 כ\"ס)","דגם ה-BEV טרם נבחן רשמית ב-NCAP"],
+  take:"הבחירה ה<b>בטוחה והאמינה</b> ביותר — אך המרחב הפנימי החלש בקבוצה, וזו העדיפות הראשונה שלך."},
+
+ {name:"Voyah Courage",trim:"Elegant FL · 77.3kWh · אחורית",hue:155,personal:7.6,
+  d:[6.5,9,8.5,6.5,9.5,8,9],
+  why:["476 WLTP אך ~360 אמיתי — פער גדול.","D-SUV מרווח, תא ענק 527L, בסיס 290.","175 מ\"מ — גבוה.","מהיר ונוח; היגוי מעורפל, בידוד רעש בינוני.","200kW + V2L 6kW — מצוין.","מתלים אדפטיביים — נוח ומעודן.","5★ Euro NCAP (2025)."],
+  s:{battery:"77.3 kWh",rangeW:476,rangeR:360,eff:183,power:288,accel:6.8,drive:"אחורית",clear:175,trunk:527,frunk:"אין (+72L תחתון)",wb:290,charge:200,c1080:31,ac:11,heat:"סטנדרטי",tow:1700,seats:5,airbags:7,ncap:"5★ (2025)",warr:"לאמת מול יבואן",warrBat:"לאמת מול יבואן",cls:"D-SUV",weight:2143,top:200,v2l:"6 kW"},
+  badges:[["V2L 6kW","good"],["תא 527L","good"],["5★ NCAP","good"]],
+  pros:["ביצועים חזקים (288 כ\"ס, 6.8 שׂ')","נסיעה נוחה עם מתלים אדפטיביים","טעינה מהירה 200kW + 800V","תא מרווח ובנוי היטב","V2L חזק (6kW) + 5★ NCAP"],
+  cons:["היגוי מעורפל + הגה מרובע","טווח אמיתי נמוך משמעותית מ-WLTP","בידוד רעש בינוני","ADAS חודרני","אחריות לא ברורה — לאמת מול יבואן"],
+  take:"מהיר, נוח ומרווח עם טעינה מצוינת — נופל על <b>טווח אמיתי והגה.</b>"},
+
+ {name:"BYD Atto 3 EVO",trim:"Excellence 4x4 · 74.8kWh",hue:120,personal:8.4,
+  d:[8,7,8.5,7,10,6.5,8.5],
+  why:["470 WLTP / ~390 אמיתי (AWD).","C-SUV, תא 490L + frunk 101L.","175 מ\"מ — גבוה.","סוללת LFP אמינה; באגי תוכנה ורעש.","220kW — הטעינה המהירה בקבוצה (~25 דק').","סביר; רעש כביש מורגש.","הדגם המקורי 5★ (2022); ה-EVO טרם נבחן."],
+  s:{battery:"74.8 kWh",rangeW:470,rangeR:390,eff:170,power:448,accel:3.9,drive:"4x4",clear:175,trunk:490,frunk:"101 L",wb:272,charge:220,c1080:25,ac:11,heat:"סטנדרטי",tow:1500,seats:5,airbags:7,ncap:"טרם נבחן (EVO)",warr:"6 שנים",warrBat:"לאמת",cls:"C-SUV",weight:2065,top:200,v2l:"3.3 kW"},
+  badges:[["היחיד 4x4","gold"],["טעינה 220kW #1","good"],["3.9 שׂ' הכי מהיר","good"]],
+  pros:["היחיד עם 4x4 + 448 כ\"ס (3.9 שׂ')","טעינה הכי מהירה (220kW)","סוללת LFP Blade אמינה ובטוחה","frunk גדול (101L) + Google מובנה","יכולת גרירה 1,500 ק\"ג"],
+  cons:["באגים באינפוטיינמנט","רעש כביש מורגש","דינמיקה מנותקת","חריקות בלוח / עמוד A","ה-EVO חדש — טרם נבחן ב-NCAP ואין דיווחי אמינות"],
+  take:"היחיד עם <b>4x4, ביצועים אדירים וטעינה הכי מהירה</b>. מנוע/סוללה אמינים, תוכנה בינונית."},
+
+ {name:"GAC Aion HT",trim:"72.7kWh · אחורית",hue:280,personal:7.6,
+  d:[7,10,7.5,6.5,8,8,7],
+  why:["445 WLTP / ~370 אמיתי.","הגדול בקבוצה: תא 670L + frunk 70L, בסיס 294.","~165 מ\"מ — גבוה.","מרווח ושקט; ארגונומיה ודינמיקה בינוניות.","163kW — טעינה טובה.","שקט, חלק ונוח מאוד.","טרם נבחן ב-NCAP (פער שקיפות)."],
+  s:{battery:"72.7 kWh",rangeW:445,rangeR:370,eff:163,power:245,accel:7.1,drive:"אחורית",clear:165,trunk:670,frunk:"~70 L",wb:294,charge:163,c1080:28,ac:11,heat:"סטנדרטי",tow:"לא מדורג",seats:5,airbags:6,ncap:"טרם נבחן",warr:"8 שנים",warrBat:"8 שנים / 160K",cls:"D-SUV",weight:2580,top:183,v2l:"3.3 kW"},
+  badges:[["שטח #1","gold"],["תא מטען 670L","good"],["טרם נבחן NCAP","warn"]],
+  pros:["מרחב אחורי יוצא דופן (רצפה שטוחה, מושב נשען)","תא מטען ענק (670L) + frunk 70L","נסיעה שקטה, חלקה ונוחה","משאבת חום סטנדרטית","ציוד עשיר (שמע 22 רמקולים)"],
+  cons:["ארגונומיה/HMI לא טובה, מסך איטי","לא מהנה לנהיגה (מתלים צפים)","טווח אמיתי ~370 מול 445 WLTP","טרם נבחן ב-Euro NCAP","משקל כבד מאוד (2,580 ק\"ג)"],
+  take:"<b>מלך המרחב והנוחות.</b> אם מקום פנימי הוא ה-#1 המוחלט שלך — זה המועמד."},
+
+ {name:"Hongqi EHS5",trim:"Core · 62kWh · אחורית",hue:350,personal:6.8,
+  d:[6,9,5.5,6,9.5,5,9],
+  why:["426 WLTP / ~350 אמיתי.","D-SUV מרווח מאוד, בסיס 290.","~150 מ\"מ — נמוך-בינוני (מקור יחיד).","מרווח ומהיר-טעינה; נסיעה ו-ADAS חלשים.","200kW — טעינה מצוינת (~20 דק').","מתלים רכים 'מקפיצים'.","5★ Euro NCAP (2025) + כרית מרכזית."],
+  s:{battery:"62 kWh",rangeW:426,rangeR:350,eff:145,power:285,accel:7.0,drive:"אחורית",clear:150,trunk:462,frunk:"~45 L",wb:290,charge:200,c1080:20,ac:11,heat:"סטנדרטי",tow:"לא מדורג",seats:5,airbags:9,ncap:"5★ (2025)",warr:"8 שנים / 150K",warrBat:"8 שנים / 160K",cls:"D-SUV",weight:2574,top:185,v2l:"3.3 kW"},
+  badges:[["טעינה 200kW","good"],["5★ · 9 כריות","good"]],
+  pros:["תא פנימי מרווח מאוד","ביצועים חזקים (285 כ\"ס)","טעינה DC מהירה (200kW, ~20 דק')","5★ NCAP + ~9 כריות + אחריות 8 שנים","משאבת חום סטנדרטית"],
+  cons:["נסיעה/אחיזת כביש חלשה (רכה, מקפיצה)","ADAS לא מדויק וחודרני","ממשק מסורבל","אין גלגל חלופי","משקל כבד (2,574 ק\"ג)"],
+  take:"מרווח, בטוח ומהיר-טעינה — אבל <b>נסיעה ו-ADAS</b> מורידים אותו."},
+
+ {name:"Skywell ET5",trim:"Comfort · 86kWh · קדמית",hue:210,personal:5.8,
+  d:[9,8.5,6.5,5,3,6.5,5],
+  why:["סוללה הכי גדולה (86kWh), 489 WLTP / ~420 אמיתי.","תא ענק, מרחב אחורי 'לימוזינה'.","159 מ\"מ — בינוני.","בעלים מרוצים מהמרחב; דינמיקה ותוכנה חלשים.","75kW בלבד — הטעינה האיטית (~70 דק' ל-80%).","רך ונוח, אך נטיית גוף.","C-NCAP כוכב 1 (2023), לא נבחן Euro NCAP — דגל אדום."],
+  s:{battery:"86 kWh",rangeW:489,rangeR:420,eff:166,power:204,accel:9.6,drive:"קדמית",clear:159,trunk:467,frunk:"אין",wb:280,charge:75,c1080:70,ac:11,heat:"לא ידוע",tow:"לא מדורג",seats:5,airbags:"לא פורסם",ncap:"C-NCAP 1★ (2023)",warr:"5 שנים / 150K",warrBat:"8 שנים / 200K",cls:"D-SUV",weight:2005,top:150,v2l:"—"},
+  badges:[["סוללה 86kWh","good"],["טעינה 75kW","warn"],["⚠ C-NCAP 1★","warn"]],
+  pros:["תא פנימי ענק, מרחב אחורי כמו לימוזינה","נסיעה רכה ונוחה","סוללה גדולה, טווח אמיתי נאה (~420)","ציוד עשיר + אחריות סוללה 8 שנים","בעלים ישראלים מרוצים (~4.7/5)"],
+  cons:["טעינה איטית מאוד (75kW, ~70 דק')","דינמיקה גרועה (היגוי מנותק, בלמים ספוגיים)","הרכב הכי איטי (9.6 שׂ')","אינפוטיינמנט מיושן ואיטי","⚠ C-NCAP כוכב 1 (2023) — בטיחות צד גרועה, לא נבחן Euro NCAP"],
+  take:"מרווח, נוח ומשתלם — אבל <b>טעינה איטית + עבר בטיחות</b> מצריכים בדיקה זהירה מאוד."},
+
+ {name:"Hyundai Kona EV",trim:"Ultimate · 65.4kWh · קדמית",hue:215,personal:7.2,
+  d:[8,6,5.5,7,5,8,7],
+  why:["466 WLTP / ~390 אמיתי, יעיל.","B-SUV, גדל מהדור הקודם אך קומפקטי.","~150 מ\"מ — נמוך.","פרקטי ויעיל; באגי תוכנה, אמינות ראשונית בינונית.","100kW, צונח מהר (~40 דק') — איטי.","חלק, שקט ונוח.","4★ Euro NCAP (2023) — היחיד מתחת ל-5."],
+  s:{battery:"65.4 kWh",rangeW:466,rangeR:390,eff:166,power:214,accel:8.1,drive:"קדמית",clear:150,trunk:466,frunk:"27 L",wb:266,charge:100,c1080:40,ac:11,heat:"סטנדרטי",tow:750,seats:5,airbags:7,ncap:"4★ (2023)",warr:"5 שנים / 100K",warrBat:"7 שנים / 150K",cls:"B-SUV",weight:1837,top:172,v2l:"3.6 kW"},
+  badges:[["מותג מוכר","good"],["4★ NCAP","warn"]],
+  pros:["תא רחב ופרקטי יותר מהדור הקודם","יעילות אמיתית מצוינת","נסיעה חלקה, שקטה ונוחה","כפתורים פיזיים + ארגונומיה הגיונית","CarPlay/Android Auto אלחוטי סטנדרטי"],
+  cons:["טעינה DC איטית (~100kW, צונח מהר)","הספק/תאוצה צנועים","באגי תוכנה, אמינות ראשונית בינונית","4★ NCAP בלבד (Safety Assist חלש)","גלגלי 19\" עולים ~40 ק\"מ טווח מול 17\""],
+  take:"רכב מותג <b>פרקטי ויעיל</b> — אך קטן, טעינה איטית ו-4 כוכבי בטיחות בלבד."},
+
+ {name:"Kia EV3",trim:"EX / Premium SR · 58.3kWh · קדמית",hue:25,personal:7.5,
+  d:[7,6.5,4,7.5,5,8,9],
+  why:["432 WLTP / ~370 אמיתי — סביר לסוללה קטנה.","B-SUV קומפקטי, ניצול פנים טוב ותא 460L.","140 מ\"מ — מרווח הגחון הנמוך בקבוצה.","דורג ה-EV האמין ביותר בסקר בעלים; פלסטיק זול.","100kW בלבד — איטי יחסית.","שקט ומעודן; נסיעה לעיתים עצבנית.","5★ NCAP (2025), 7 כריות."],
+  s:{battery:"58.3 kWh",rangeW:432,rangeR:370,eff:151,power:204,accel:7.5,drive:"קדמית",clear:140,trunk:460,frunk:"25 L",wb:268,charge:100,c1080:30,ac:11,heat:"אופציונלי",tow:500,seats:5,airbags:7,ncap:"5★ (2025)",warr:"3 שנים (יבואן)",warrBat:"7 שנים",cls:"B-SUV",weight:1845,top:170,v2l:"3.6 kW"},
+  badges:[["הכי אמין בסקרים","good"],["גחון נמוך 140","warn"],["אין משאבת חום","warn"]],
+  pros:["טווח/יעילות טובים","נוח, שקט ומעודן","דורג ה-EV האמין ביותר בסקר בעלים","ניצול פנים טוב ותא 460L","5★ NCAP, 7 כריות"],
+  cons:["פלסטיק זול בתא","תצוגת אקלים מוסתרת מאחורי ההגה","משאבת חום אופציונלית בלבד (פוגע בטווח בחורף)","נסיעה לפעמים עצבנית","מרווח גחון הנמוך בקבוצה (140 מ\"מ)"],
+  take:"רכב מצוין ואמין — אבל <b>B-SUV קטן עם הגחון הנמוך בקבוצה</b>, מתנגש עם העדיפויות שלך."},
+
+ {name:"Zeekr X",trim:"Long Range · 66kWh · אחורית",hue:240,personal:6.7,
+  d:[5,5.5,8,6.5,7.5,7,9],
+  why:["~330 ק\"מ אמיתי — חלש.","קומפקטי, תא קטן (362L).","170 מ\"מ — גבוה (לא אומת באופן עצמאי).","פרימיום ומהיר; ADAS חודרני מאוד.","150kW — טעינה טובה (~28 דק').","שקט אך מתלים 'צפים'.","5★ Euro NCAP (2024)."],
+  s:{battery:"66 kWh",rangeW:445,rangeR:330,eff:164,power:272,accel:5.6,drive:"אחורית",clear:170,trunk:362,frunk:"21 L",wb:275,charge:150,c1080:28,ac:11,heat:"סטנדרטי",tow:1600,seats:5,airbags:7,ncap:"5★ (2024)",warr:"5 שנים / 100K",warrBat:"8 שנים / 160K",cls:"C-SUV",weight:1930,top:180,v2l:"3.3 kW"},
+  badges:[["עיצוב פרימיום","good"],["תא קטן 362L","warn"],["בדוק שנת דגם","warn"]],
+  pros:["עיצוב פנים וחוץ בולט, תחושת פרימיום","ביצועים חזקים (5.6 שׂ')","ציוד עשיר + 5★ NCAP","שיוט שקט ומעודן","יכולת גרירה 1,600 ק\"ג"],
+  cons:["ADAS חודרני מאוד (תלונה #1)","תא מטען קטן (362L) וטווח אמיתי נמוך (~330)","מתלים רכים עם ציפה","ארגונומיה תלוית-מסך","רענון MY26 שינה מפרט — לוודא שנת דגם"],
+  take:"יפה ומהיר — אבל <b>הכי פחות מרווח וטווח אמיתי חלש</b>, מתנגש עם העדיפויות שלך."},
+
+ {name:"Geely EX5",trim:"Tech · 60.2kWh · קדמית",hue:190,personal:6.5,
+  d:[5,7.5,5,6.5,5,7.5,9],
+  why:["~330 אמיתי — הטווח הנמוך בקבוצה.","C-SUV מרווח, תא 461L.","148 מ\"מ — נמוך.","ערך ונוחות; תוכנה מתסכלת ו-ADAS חודרני.","100kW — איטי.","מתלים רכים נוחים, אך משעמם.","5★ כפול (Euro+ANCAP 2025) + כרית מרכזית."],
+  s:{battery:"60.2 kWh",rangeW:410,rangeR:330,eff:157,power:214,accel:6.9,drive:"קדמית",clear:148,trunk:461,frunk:"אין",wb:275,charge:100,c1080:28,ac:11,heat:"סטנדרטי",tow:"לא מדורג",seats:5,airbags:7,ncap:"5★ כפול (2025)",warr:"6 שנים / 150K",warrBat:"8 שנים / 150K",cls:"C-SUV",weight:1765,top:175,v2l:"3.3 kW"},
+  badges:[["5★ כפול + כרית מרכזית","good"],["טווח נמוך","warn"]],
+  pros:["ערך וציוד טובים","תא שקט ונוח, מתלים רכים","איכות בנייה משכנעת לסיני","5★ כפול (Euro NCAP + ANCAP) + כרית מרכזית","אחריות ארוכה (6/8 שנים)"],
+  cons:["תוכנת אינפוטיינמנט מתסכלת ולא גמורה","ADAS חודרני ולא מכויל","טווח מוגבל (~330) וטעינה איטית","משעמם לנהיגה","עיצוב גנרי"],
+  take:"מרווח, נוח ובטוח מאוד — אבל <b>הטווח האמיתי הנמוך בקבוצה</b> + תוכנה מעצבנת מורידים אותו."},
+];
+
+/* ===== נתונים מועשרים: מדינת ייצור · קול הצרכנים · ציוד ומערכות ===== */
+const EXTRA={
+ "MG S6":{flag:"🇨🇳",country:"סין",parent:"SAIC (מותג בריטי במקור)",
+   praises:["ערך יוצא דופן — ציוד, שטח וטווח למחיר; אחריות 7 (עד 10) שנים","תא מרווח ומגומר היטב + תא מטען גדול","שמר על כפתורים פיזיים לאקלים/ווליום + נסיעה שקטה ורגועה"],
+   complaints:["אין עדכוני OTA — תיקוני תוכנה רק במוסך","אינפוטיינמנט מגושם ואיטי; מצבי נהיגה ורגן קבורים ומתאפסים","נסיעה קשיחה בכבישים גסים + צלילי בטיחות מוגזמים + אין גלגל חלופי"],
+   feat:{chem:"NMC",roof:"פנורמי קבוע + וילון",screen:'12.8"',cluster:'10.25" + HUD',audio:"11 רמקולים + סאב",wireless:"כן (50W)",seats:"מחומם+מאוורר קדמי, מחומם אחורי",cam360:"כן",modes:"Normal/Comfort/Sport/Snow",adas:"MG Pilot — AEB, ACC, lane-keep, BSM, traffic-jam"}},
+ "Leap Motor C10":{flag:"🇨🇳",country:"סין",parent:"Leapmotor (כ-21% Stellantis)",
+   praises:["ערך יוצא דופן — הרבה ציוד סטנדרטי במחיר נמוך","תא מרווח ופרימיום (חומרים רכים, תא גדול)","הנעה שקטה ומעודנת + יעילות וטווח חזקים"],
+   complaints:["ADAS חודרני/לא יציב — lane-centering 'מתנדנד', ביפים שגויים","אין CarPlay/Android Auto + אינפוטיינמנט איטי (~15 שנ' אתחול)","כניסה מסורבלת בכרטיס NFC + מיזוג חלש + נסיעה קשיחה במהמורות"],
+   feat:{chem:"LFP",roof:"זכוכית קבוע + וילון חשמלי",screen:'14.6"',cluster:'10.25"',audio:"12 רמקולים (840W)",wireless:"כן (50W)",seats:"מחומם+מאוורר קדמי",cam360:"כן",modes:"לא ידוע (BEV)",adas:"17 מערכות — ACC, lane-keep, AEB, BSM, ניטור נהג · שבב Snapdragon 8295"}},
+ "GAC Aion V":{flag:"🇨🇳",country:"סין",parent:"GAC Group",
+   praises:["ציוד עשיר למחיר — תחושת ערך","תא מרווח, נוח ובנוי איתן; נסיעה רגועה ושקטה","טווח אמיתי ארוך (~420-495) + אחריות 8 שנים/200K + 5★ NCAP"],
+   complaints:["תלות יתר במסך / אין כפתורים פיזיים (אקלים, מראות)","ADAS לא מכויל — lane-keep אגרסיבי + התראות נהג חודרניות","מתלים שמגיעים לסוף מהלך + רעש כביש + מיזוג חלש (קיץ ישראלי)"],
+   feat:{chem:"LFP (CATL 'Magazine')",roof:"פנורמי קבוע + וילון",screen:'14.6"',cluster:'8.8"',audio:"ADiGO 9 רמקולים",wireless:"כן",seats:"מחומם+מאוורר קדמי, מחומם אחורי",cam360:"כן",modes:"Eco/Comfort/Sport",adas:"ACC, AEB, lane-keep, BSM, RCTA, safe-exit · מקרר 6.6L בגרסה עליונה"}},
+ "Toyota C-HR+":{flag:"🇯🇵",country:"יפן",parent:"Toyota Motor Corp.",
+   praises:["נסיעה מעודנת, נוחה ומיוצבת","יעילות אמיתית חזקה + טעינה 150kW","אחריות מובילה (עד 10 שנים) ובנייה איתנה"],
+   complaints:["התראות ADAS חזקות וחודרניות","תא אחורי צפוף וחשוך + תא מטען קטן (416L)","רגן לא אינטואיטיבי (אין one-pedal אמיתי) + חוסר תא כפפות"],
+   feat:{chem:"LFP",roof:"זכוכית (אופציונלי, לא בבסיס)",screen:'14"',cluster:'12.3"',audio:"JBL (גבוה) / רגיל",wireless:"כן (2 כריות)",seats:"מחומם קדמי + הגה מחומם",cam360:"לא אומת בגרסת Motion",modes:"Normal / Eco",adas:"Toyota Safety Sense — AEB, ACC, lane-keep, זיהוי תמרורים · משאבת חום סטנדרטית"}},
+ "Voyah Courage":{flag:"🇨🇳",country:"סין",parent:"Dongfeng (Voyah)",
+   praises:["ערך חזק עם ציוד עשיר","תא מרווח ופרימיום (בסיס 2,900 מ\"מ)","עיצוב בולט, ביצועים זריזים, נסיעה נוטה לנוחות"],
+   complaints:["טווח אמיתי נמוך משמעותית מהמוצהר (~345 מול ~446)","ארגונומיה מתסכלת — הכל במסך (כולל רגן) + הגה מרובע","בידוד רעש בינוני + היגוי/בלמים מנותקים + טעינה בפועל נמוכה מהמוצהר"],
+   feat:{chem:"LFP",roof:"פנורמי נפתח",screen:'~15" OLED נע',cluster:'~6" + AR-HUD גדול',audio:"Dynaudio (כולל משענת ראש)",wireless:"כן",seats:"מחומם+מאוורר+מסאז' קדמי",cam360:"כן",modes:"Comfort/Normal/Sport",adas:"AEB, ACC + traffic-jam, lane-keep, זיהוי עייפות/ילד · V2L 6kW"}},
+ "BYD Atto 3 EVO":{flag:"🇨🇳",country:"סין",parent:"BYD",
+   praises:["ערך גבוה + ציוד סטנדרטי עשיר","הנעה חלקה ושקטה + יעילות טובה (וב-EVO ביצועים וטעינה מהירה)","בטיחות/אמינות סוללת Blade + אפליקציה שימושית + V2L"],
+   complaints:["אינפוטיינמנט איטי/באגי + CarPlay/Android Auto לא יציב","חריקות בתא + רעש כביש/רוח + ביקורת על הצמיגים","התראות ADAS פעילות מדי + הגה כבד שמתממרכז יתר על המידה"],
+   feat:{chem:"LFP — Blade (800V)",roof:"פנורמי קבוע",screen:'15.6"',cluster:'8.8" + HUD',audio:"8 רמקולים",wireless:"כן (מקורר)",seats:"מחומם+מאוורר קדמי, מחומם אחורי + הגה מחומם",cam360:"כן",modes:"Eco/Normal/Sport",adas:"ACC, lane-keep, AEB, ניטור נהג, חיישני חניה · frunk 101L"}},
+ "GAC Aion HT":{flag:"🇨🇳",country:"סין",parent:"GAC Group",
+   praises:["שטח תא מוביל + תא מטען ענק 670L + frunk ~70L","שקט מאוד, מבודד ונוח, תחושת פרימיום","ערך מול Model Y/Xpeng + אחריות 8 שנים"],
+   complaints:["מתלים רכים 'צפים'/קופצים + נטיית גוף בפניות","ממשק מסך לא מגיב/מבלבל, אין עברית, צריך מתאם ל-CarPlay","טווח אמיתי (~370-400) מתחת ל-445 המוצהר + ראות אחורית מוגבלת"],
+   feat:{chem:"LFP",roof:"פנורמי קבוע",screen:'14.6"',cluster:'8.88"',audio:"Dolby Atmos · 22 רמקולים",wireless:"כן (50W)",seats:"מחומם/מאוורר/מסאז' קדמי, מחומם אחורי",cam360:"כן",modes:"Eco/Normal/Power/Custom",adas:"ACC, AEB (הולך/אופניים), BSM, lane-keep · חלונות ללא מסגרת"}},
+ "Hongqi EHS5":{flag:"🇨🇳",country:"סין",parent:"FAW (Hongqi)",
+   praises:["ערך מצוין — גדול, עשיר, ~₪180-200k, אחריות 8 שנים","תא מרווח (בסיס 2,900 מ\"מ)","ביצועים חזקים (285 כ\"ס) + טעינה מהירה"],
+   complaints:["ADAS לא מדויק/רגיש מדי — ACC מפספס, lane-keep חלש, התראות מתמדות","ארגונומיה מבלבלת — יותר מדי שכבות תפריט + ידיות דלת מסורבלות","נוחות נסיעה בינונית + דינמיקה לא מלהיבה + היגוי קל ומנותק"],
+   feat:{chem:"LFP",roof:"זכוכית קבוע",screen:'15.6" (2.5K)',cluster:"AR-HUD",audio:"Dynaudio · 14 רמקולים",wireless:"כן",seats:"מחומם קדמי+אחורי, מאוורר קדמי",cam360:"כן (AR)",modes:"3 מצבים + 3 רמות רגן",adas:"AEB, ACC, lane-keep, פנס גבוה אדפטיבי, safe-exit · ~9 כריות"}},
+ "Skywell ET5":{flag:"🇨🇳",country:"סין",parent:"Skyworth Group",
+   praises:["ציוד סטנדרטי עשיר למחיר","תא מרווח ותא מטען גדול","ערך / טווח שמיש ארוך (489 WLTP)"],
+   complaints:["אינפוטיינמנט איטי ומגושם + CarPlay/Android Auto חלקי","נהיגה לא מעודנת — נסיעה קשיחה/קופצת, רעש, היגוי מעורפל","גימור לא אחיד + טעינה DC איטית (~75kW) + דיווחי תקלות OBC/חלודה בודדים"],
+   feat:{chem:"NMC",roof:"בגרסת Pro; ב-Comfort כנראה ללא",screen:'12.8"',cluster:'12.3"',audio:"Metz · 8 רמקולים + סאב",wireless:"כן",seats:"מחומם+מאוורר קדמי",cam360:"כן",modes:"כולל בקרת ירידה במדרון",adas:"ACC, AEB, lane-keep, BSM, זיהוי תמרורים · C-NCAP 1★ (2023)"}},
+ "Hyundai Kona EV":{flag:"🇰🇷",country:"דרום קוריאה",parent:"Hyundai Motor Group",
+   praises:["ערך, עיצוב ותכולת ציוד למחיר","תחזוקה נמוכה, הנעה שקטה ומעודנת","רגן מתכוונן מצוין + שקע טעינה קדמי נוח"],
+   complaints:["התרוקנות מצבר 12V / אי-התנעה מדי פעם","תקלות אינפוטיינמנט ומצלמה (קיפאון מסך, נתקים)","טווח אמיתי צנוע + טעינה איטית (~100kW) + תא אחורי/מטען צפוף"],
+   feat:{chem:"NMC",roof:"סאנרוף נפתח (Ultimate)",screen:'12.3"',cluster:'12.3"',audio:"Bose · ~8 רמקולים",wireless:"כן",seats:"מחומם+מאוורר קדמי + הגה מחומם",cam360:"כן (Surround View)",modes:"Eco/Normal/Sport/Snow + i-Pedal",adas:"SCC stop&go, HDA, FCA, BSM+RCTA, חניה מרחוק · V2L"}},
+ "Kia EV3":{flag:"🇰🇷",country:"דרום קוריאה",parent:"Hyundai Motor Group",
+   praises:["טווח ויעילות אמיתיים מצוינים","נסיעה נוחה, מעודנת וקלה לחיים","עיצוב ייחודי + תא מרווח ופרקטי"],
+   complaints:["ביפים/התראות בטיחות מוגזמים שקשה לכבות ומתאפסים בכל נסיעה","ידיות דלת מסורבלות + חיישן כניסה לא אמין","פלסטיק זול למחיר + דיווחי תקלות יחידת טעינה (ICCU)"],
+   feat:{chem:"NMC (SK On)",roof:"ללא בגרסת SR בסיס (סאנרוף בעליון)",screen:'12.3"',cluster:'12.3"',audio:"6 רמקולים (Harman 8 בעליון)",wireless:"תלוי גרסה",seats:"מחומם קדמי",cam360:"לא בבסיס",modes:"Eco/Normal/Sport/Snow + i-Pedal 3.0",adas:"HDA2, FCA, BSA, ISLA · V2L"}},
+ "Zeekr X":{flag:"🇨🇳",country:"סין",parent:"Geely (Zeekr)",
+   praises:["תא פרימיום באיכות גבוהה (מתחרה ב-Audi Q4 לפי ביקורות)","ביצועים חזקים וחלקים, נהיגת RWD מהנה","ציוד עשיר למחיר + עיצוב בולט (דלתות ללא מסגרת)"],
+   complaints:["התראות ADAS 'נודניקיות' (lane-keep, אחיזת הגה, קריאת תמרורים שגויה)","יותר מדי פונקציות קבורות במסך, אין חוגת ווליום","נסיעה עירונית קשיחה/קופצנית + נתקי CarPlay/Bluetooth"],
+   feat:{chem:"NMC (MY25) / LFP (MY26)",roof:"פנורמי קבוע (ללא וילון)",screen:'14.6"',cluster:'8.8" + HUD',audio:"7 רמקולים (Yamaha 13 בעליון)",wireless:"כן",seats:"מחומם+מאוורר קדמי, מחומם אחורי",cam360:"כן",modes:"Comfort/Standard/Sport",adas:"ACC, lane-keep, AEB, BSM, חניה אוטונומית · 5G hotspot"}},
+ "Geely EX5":{flag:"🇨🇳",country:"סין",parent:"Geely",
+   praises:["נוח, חלק וקל לנהיגה","ערך מצוין + ציוד עשיר","תא מרווח ומגומר היטב"],
+   complaints:["מערכות ADAS חודרניות שמתאפסות בכל נסיעה","טווח אמיתי מוגבל, אין אופציית טווח-ארוך","פגמי בנייה (סדק בלוח, גימור) + שירות אחרי-מכירה איטי"],
+   feat:{chem:"LFP ('Aegis')",roof:"פנורמי נפתח (עליון)",screen:'15.4"',cluster:'10.2"',audio:"6 רמקולים (16 'Flyme' בעליון)",wireless:"כן",seats:"מחומם קדמי (מאוורר+מסאז' בעליון)",cam360:"כן",modes:"קיים (שמות לא אומתו)",adas:"ACC, lane-keep, AEB, RCTA, אזהרת פתיחת דלת · OTA"}},
+};
+CARS.forEach(c=>Object.assign(c,EXTRA[c.name]||{}));
+
+/* ---------- helpers ---------- */
+function wScore(d){let s=0,t=0;for(let i=0;i<7;i++){s+=d[i]*weights[i];t+=weights[i];}return t?s/t:0;}
+function r1(x){return Math.round(x*10)/10;}
+function barColor(v){if(v>=8)return'linear-gradient(90deg,#37d39b,#2bb583)';if(v>=6)return'linear-gradient(90deg,#f5a623,#e0921a)';return'linear-gradient(90deg,#ef4f5b,#d83a46)';}
+function scoreCol(v){return v>=8?'var(--green)':v>=7?'#9bdcc0':v>=6?'var(--amber)':'var(--red)';}
+function brandGrad(h){return`linear-gradient(90deg,hsl(${h} 75% 58%),hsl(${(h+30)%360} 75% 50%))`;}
+function brandSolid(h){return`hsl(${h} 72% 56%)`;}
+const winterFactor=c=>c.s.heat==='סטנדרטי'?0.80:0.70;
+function winter(c){return Math.round(c.s.rangeR*winterFactor(c));}
+
+/* ---------- RADAR ---------- */
+function radar(series,size,opts={}){
+  // series: [{vals:[7], color, fill}]
+  const cx=size/2, cy=size/2, R=size/2-30, N=7;
+  const ang=i=>(-90+i*(360/N))*Math.PI/180;
+  const pt=(i,r)=>[cx+r*Math.cos(ang(i)), cy+r*Math.sin(ang(i))];
+  let g='';
+  // grid rings
+  for(let ring=2;ring<=10;ring+=2){
+    let p=[];for(let i=0;i<N;i++){const[x,y]=pt(i,R*ring/10);p.push(x.toFixed(1)+','+y.toFixed(1));}
+    g+=`<polygon points="${p.join(' ')}" fill="none" stroke="#27324a" stroke-width="1"/>`;
+  }
+  // spokes + labels
+  for(let i=0;i<N;i++){
+    const[x,y]=pt(i,R);
+    g+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#27324a" stroke-width="1"/>`;
+    if(opts.labels){
+      const[lx,ly]=pt(i,R+15);
+      g+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#aab6cc" font-size="${opts.fs||10}" font-family="Heebo" text-anchor="middle" dominant-baseline="middle">${DSHORT[i]}</text>`;
+    }
+  }
+  series.forEach(s=>{
+    let p=[];for(let i=0;i<N;i++){const[x,y]=pt(i,R*s.vals[i]/10);p.push(x.toFixed(1)+','+y.toFixed(1));}
+    g+=`<polygon points="${p.join(' ')}" fill="${s.color}" fill-opacity="${s.fill??0.18}" stroke="${s.stroke||s.color}" stroke-width="2"/>`;
+    for(let i=0;i<N;i++){const[x,y]=pt(i,R*s.vals[i]/10);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="${s.stroke||s.color}"/>`;}
+  });
+  return`<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${g}</svg>`;
+}
+
+/* ---------- INSIGHTS ---------- */
+function renderInsights(){
+  const best=(key,hi=true,fmt=v=>v)=>{let b=CARS[0];CARS.forEach(c=>{if(hi?c.s[key]>b.s[key]:c.s[key]<b.s[key])b=c;});return{c:b,v:fmt(b.s[key])};};
+  const items=[
+    {label:"טווח אמיתי מוביל",...best('rangeR'),unit:" ק\"מ"},
+    {label:"מרווח גחון גבוה",...best('clear'),unit:" מ\"מ"},
+    {label:"טעינה מהירה",...best('charge'),unit:"kW"},
+    {label:"תא מטען גדול",...best('trunk'),unit:" ל'"},
+    {label:"הכי יעיל",...best('eff',false),unit:" Wh/km"},
+    {label:"הכי מהיר 0-100",...best('accel',false),unit:" שׂ'"},
+  ];
+  document.getElementById('insights').innerHTML=items.map(it=>
+    `<div class="ins"><div class="label">${it.label}</div><b class="num">${it.v}${it.unit}</b><span>${it.c.name}</span></div>`).join('');
+}
+
+/* ---------- SLIDERS ---------- */
+function renderSliders(){
+  document.getElementById('sliders').innerHTML=DOMAINS.map((d,i)=>
+    `<div class="slider"><div class="top"><b>${d}</b><span class="pct" id="pct-${i}"></span></div>
+     <input type="range" min="0" max="30" value="${weights[i]}" oninput="onSlide(${i},this.value)"></div>`).join('');
+  updatePct();
+}
+function updatePct(){const tot=weights.reduce((a,b)=>a+b,0)||1;weights.forEach((w,i)=>{const e=document.getElementById('pct-'+i);if(e)e.textContent=Math.round(w/tot*100)+'%';});}
+function onSlide(i,v){weights[i]=+v;updatePct();recompute();}
+function resetWeights(){weights=[...DEFAULT_W];document.querySelectorAll('#sliders input').forEach((inp,i)=>inp.value=weights[i]);updatePct();recompute();}
+
+/* ---------- WINNER ---------- */
+function renderWinner(){
+  const top=[...CARS].sort((a,b)=>wScore(b.d)-wScore(a.d))[0];
+  document.getElementById('winner').innerHTML=
+   `<div class="crown"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 7l5 5 5-7 5 7 5-5v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg></div>
+    <div><span class="label">המוביל לפי המשקלים שלך</span><h3>${top.name}</h3>
+    <p>${top.take.replace(/<\/?b>/g,'')}</p></div>
+    <div class="bigscore"><b class="num">${r1(wScore(top.d)).toFixed(1)}</b><span>ציון משוקלל</span></div>`;
+}
+
+/* ---------- RANKING ---------- */
+let curSort='score';
+function renderRank(){
+  const list=document.getElementById('rankList');
+  const sorted=[...CARS].sort((a,b)=>(curSort==='score'?wScore(b.d)-wScore(a.d):b.personal-a.personal));
+  list.innerHTML=sorted.map((c,i)=>{
+    const v=curSort==='score'?r1(wScore(c.d)):c.personal;
+    const top=i===0?'top1':i===1?'top2':i===2?'top3':'';
+    return`<div class="rank-row ${top}" onclick="document.getElementById('car-${CARS.indexOf(c)}').scrollIntoView({block:'center'})">
+      <span class="brandbar" style="background:${brandGrad(c.hue)}"></span>
+      <div class="rnk num">${i+1}</div>
+      <div class="meta"><b>${c.name}</b><span>${c.trim}</span></div>
+      <div class="bar-wrap"><div class="bar" style="width:${v/10*100}%;background:${barColor(v)}"></div></div>
+      <div class="sc num" style="color:${scoreCol(v)}">${v.toFixed(1)}</div></div>`;
+  }).join('');
+}
+function setSort(s,btn){curSort=s;document.querySelectorAll('.toggle button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderRank();}
+
+/* ---------- CHARTS ---------- */
+const CHART_DEFS=[
+ {key:'rangeR',label:'טווח אמיתי (ק"מ)',hi:true,unit:''},
+ {key:'clear',label:'מרווח גחון (מ"מ)',hi:true,unit:''},
+ {key:'charge',label:'מהירות טעינה DC (kW)',hi:true,unit:''},
+ {key:'trunk',label:'תא מטען (ליטר)',hi:true,unit:''},
+ {key:'eff',label:'יעילות (Wh/km · נמוך=טוב)',hi:false,unit:''},
+ {key:'winter',label:'טווח חורף משוער (ק"מ)',hi:true,unit:'',calc:true},
+];
+let curChart=0;
+function renderChartTabs(){
+  document.getElementById('chartTabs').innerHTML=CHART_DEFS.map((c,i)=>
+    `<button class="${i===curChart?'active':''}" onclick="setChart(${i},this)">${c.label}</button>`).join('');
+}
+function setChart(i,btn){curChart=i;document.querySelectorAll('#chartTabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderChart();}
+function renderChart(){
+  const def=CHART_DEFS[curChart];
+  const getVal=c=>def.calc?winter(c):c.s[def.key];
+  const rows=[...CARS].filter(c=>typeof getVal(c)==='number').sort((a,b)=>def.hi?getVal(b)-getVal(a):getVal(a)-getVal(b));
+  const vals=rows.map(getVal);const max=Math.max(...vals);const min=Math.min(...vals);
+  const bestVal=def.hi?max:min;
+  document.getElementById('chart').innerHTML=rows.map(c=>{
+    const v=getVal(c);const isBest=v===bestVal;
+    const pct=def.hi?(v/max*100):( (max-v)/(max-min||1)*80+20 );
+    return`<div class="cbar-row ${isBest?'best':''}"><div class="nm">${c.name}</div>
+      <div class="cbar-track"><div class="cbar-fill" style="width:${pct}%;background:${isBest?'linear-gradient(90deg,#37d39b,#2bb583)':brandGrad(c.hue)}"></div></div>
+      <div class="val">${v}</div></div>`;
+  }).join('')+`<div class="chart-note">${def.hi?'ערך גבוה = טוב יותר':'ערך נמוך = טוב יותר'} · הירוק = המצטיין</div>`;
+}
+
+/* ---------- CARDS ---------- */
+let filter='all',search='';
+const FILTERS=[['all','הכל'],['nonchinese','מותג לא-סיני'],['4x4','4x4 בלבד'],['D-SUV','D-SUV גדול'],['clear','גחון ≥170'],['fast','טעינה ≥150kW'],['heat','משאבת חום']];
+function renderChips(){document.getElementById('chips').innerHTML=FILTERS.map(f=>`<button class="chip ${f[0]==='all'?'active':''}" data-f="${f[0]}" onclick="setFilter('${f[0]}',this)">${f[1]}</button>`).join('');}
+function setFilter(f,btn){filter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');applyFilter();}
+function carPasses(c){
+  if(search&&!c.name.toLowerCase().includes(search)&&!c.trim.toLowerCase().includes(search))return false;
+  if(filter==='nonchinese')return c.country!=='סין';
+  if(filter==='4x4')return c.s.drive==='4x4';
+  if(filter==='D-SUV')return c.s.cls==='D-SUV';
+  if(filter==='clear')return c.s.clear>=170;
+  if(filter==='fast')return c.s.charge>=150;
+  if(filter==='heat')return c.s.heat==='סטנדרטי';
+  return true;
+}
+function applyFilter(){search=document.getElementById('search').value.toLowerCase().trim();CARS.forEach((c,i)=>{const el=document.getElementById('car-'+i);if(el)el.classList.toggle('hidden',!carPasses(c));});}
+
+function specRow(k,v,cls=''){return`<div class="s2"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;}
+function renderCards(){
+  const sorted=[...CARS].sort((a,b)=>wScore(b.d)-wScore(a.d));
+  document.getElementById('cardGrid').innerHTML=sorted.map(c=>{
+    const idx=CARS.indexOf(c);const s=c.s;
+    const doms=c.d.map((v,j)=>`<div class="drow"><div class="dhead"><b>${DOMAINS[j]}</b><span class="dval" style="color:${scoreCol(v)}">${v.toFixed(1)}</span></div>
+      <div class="dbar-wrap"><div class="dbar" data-w="${v/10*100}" style="background:${barColor(v)}"></div></div><div class="why">${c.why[j]}</div></div>`).join('');
+    const badges=c.badges.map(b=>`<span class="badge ${b[1]}">${b[0]}</span>`).join('');
+    const pros=c.pros.map(p=>`<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>${p}</li>`).join('');
+    const cons=c.cons.map(p=>`<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>${p}</li>`).join('');
+    const ncapWarn=(''+s.ncap).includes('טרם')||(''+s.ncap).includes('1★')||(''+s.ncap).includes('4★');
+    const f=c.feat||{};
+    const praises=(c.praises||[]).map(p=>`<li>${p}</li>`).join('');
+    const complaints=(c.complaints||[]).map(p=>`<li>${p}</li>`).join('');
+    return`<div class="card fade" id="car-${idx}">
+      <div class="card-top"><span class="gradbar" style="background:${brandGrad(c.hue)}"></span>
+        <span class="card-rank num">#${sorted.indexOf(c)+1}</span>
+        <h3>${c.name}</h3><div class="trim">${c.trim}</div>
+        <span class="origin"><span class="fl">${c.flag||''}</span> תוצרת ${c.country||''} · ${c.parent||''}</span>
+        <div class="scores">
+          <div class="sb"><b class="num cardw" data-idx="${idx}" style="color:${scoreCol(wScore(c.d))}">${r1(wScore(c.d)).toFixed(1)}</b><span>ציון משוקלל (שלך)</span></div>
+          <div class="sb alt"><b class="num">${c.personal.toFixed(1)}</b><span>הדירוג האישי שלי</span></div>
+        </div><div class="badges">${badges}</div></div>
+      <div class="card-body">
+        <div class="domains"><h4>דירוג לפי תחומים — למה?</h4>${doms}</div>
+        <div class="radar-cell"><div class="rtitle">פרופיל הרכב</div>${radar([{vals:c.d,color:brandSolid(c.hue),stroke:brandSolid(c.hue)}],190,{labels:true})}</div>
+      </div>
+      <div class="specs2">
+        ${specRow('סוללה',s.battery)}
+        ${specRow('טווח WLTP/אמיתי',s.rangeW+' / ~'+s.rangeR,'hl')}
+        ${specRow('טווח חורף משוער','~'+winter(c)+' ק"מ')}
+        ${specRow('מרווח גחון',s.clear+' מ"מ','hl')}
+        ${specRow('תא מטען / frunk',s.trunk+'L / '+s.frunk,'hl')}
+        ${specRow('הספק / 0-100',s.power+' כ"ס · '+s.accel+'שׂ')}
+        ${specRow('הנעה',s.drive)}
+        ${specRow('טעינה DC / 10-80%',s.charge+'kW · '+s.c1080+' דק\'')}
+        ${specRow('משאבת חום',s.heat,s.heat==='אופציונלי'||s.heat==='לא ידוע'?'warn':'')}
+        ${specRow('יעילות',s.eff+' Wh/km')}
+        ${specRow('גרירה',typeof s.tow==='number'?s.tow+' ק"ג':s.tow)}
+        ${specRow('בטיחות NCAP',s.ncap,ncapWarn?'warn':'')}
+        ${specRow('כריות אוויר',s.airbags)}
+        ${specRow('אחריות רכב/סוללה',s.warr+' / '+s.warrBat)}
+        <div class="sechead">ציוד ומערכות</div>
+        ${specRow('כימיית סוללה',f.chem||'—')}
+        ${specRow('גג פנורמי',f.roof||'—')}
+        ${specRow('מסך מולטימדיה',f.screen||'—')}
+        ${specRow('לוח מחוונים',f.cluster||'—')}
+        ${specRow('מערכת שמע',f.audio||'—')}
+        ${specRow('טעינה אלחוטית',f.wireless||'—')}
+        ${specRow('מושבים מחוממים/מאווררים',f.seats||'—')}
+        ${specRow('מצלמת 360°',f.cam360||'—')}
+        ${specRow('מצבי נהיגה',f.modes||'—')}
+        <div class="s2 full"><span class="k">מערכות ADAS</span></div>
+        <div class="s2 full"><span class="v" style="font-size:.8rem;font-weight:500">${f.adas||'—'}</span></div>
+      </div>
+      <div class="voice">
+        <div class="vh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>קול הצרכנים — מה הכי חוזר</div>
+        <div class="vgrid">
+          <div class="vcol up"><h6>👍 3 השבחים הנפוצים</h6><ol>${praises}</ol></div>
+          <div class="vcol down"><h6>👎 3 התלונות הנפוצות</h6><ol>${complaints}</ol></div>
+        </div>
+      </div>
+      <div class="pc">
+        <div class="col pros"><h5><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 11v8M3 11h4M13 5l-2 6h7a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 16.8 21H7v-10z"/></svg>יתרונות</h5><ul>${pros}</ul></div>
+        <div class="col cons"><h5><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 13V5M21 13h-4M11 19l2-6H6a2 2 0 0 1-2-2.4l1.2-6A2 2 0 0 1 7.2 3H17v10z"/></svg>חסרונות</h5><ul>${cons}</ul></div>
+      </div>
+      <div class="take"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zM9 21h6"/></svg><p>${c.take}</p></div>
+      <div class="card-actions"><button class="cmpbtn" id="cmp-${idx}" onclick="toggleCompare(${idx})">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>הוסף להשוואה</button></div>
+    </div>`;
+  }).join('');
+  refreshCmpButtons();
+}
+
+/* ---------- TABLE ---------- */
+const COLS=[
+ {k:'name',label:'דגם',type:'txt'},
+ {k:'country',label:'תוצרת',type:'origin'},
+ {k:'wscore',label:'ציון משוקלל',type:'score'},
+ {k:'personal',label:'דירוג אישי',type:'pscore'},
+ {k:'rangeR',label:'טווח אמיתי',hi:true,hl:true},
+ {k:'clear',label:'מרווח גחון',hi:true,hl:true},
+ {k:'trunk',label:'תא מטען',hi:true,hl:true},
+ {k:'charge',label:'טעינה DC',hi:true},
+ {k:'c1080',label:'10-80% דק\'',hi:false},
+ {k:'power',label:'הספק',hi:true},
+ {k:'accel',label:'0-100',hi:false},
+ {k:'eff',label:'יעילות',hi:false},
+ {k:'wb',label:'בסיס גלגלים',hi:true},
+ {k:'cls',label:'מחלקה',type:'txt'},
+];
+let tSort='wscore',tDir=-1;
+function tval(c,k){if(k==='wscore')return wScore(c.d);if(k==='personal')return c.personal;if(k==='name')return c.name;if(k==='country')return c.country;return c.s[k];}
+function renderTable(){
+  // best per numeric col
+  const bests={};
+  COLS.forEach(col=>{if(col.type)return;const nums=CARS.map(c=>tval(c,col.k)).filter(v=>typeof v==='number');if(!nums.length)return;bests[col.k]=col.hi?Math.max(...nums):Math.min(...nums);});
+  const sorted=[...CARS].sort((a,b)=>{const va=tval(a,tSort),vb=tval(b,tSort);if(typeof va==='string')return tDir*va.localeCompare(vb);return tDir*(va-vb);});
+  const head=`<thead><tr>${COLS.map(c=>`<th class="${c.hl?'hl':''} ${tSort===c.k?'sorted':''}" onclick="sortTable('${c.k}')">${c.label} <span class="arr">${tSort===c.k?(tDir<0?'▼':'▲'):'⇅'}</span></th>`).join('')}</tr></thead>`;
+  const body=sorted.map(c=>`<tr>${COLS.map(col=>{
+    let v=tval(c,col.k);let cls='';
+    if(col.type==='score'){return`<td><span class="tscore" style="background:${barColor(wScore(c.d))};color:#06150f">${r1(wScore(c.d)).toFixed(1)}</span></td>`;}
+    if(col.type==='pscore'){return`<td><span class="tscore" style="background:var(--surface-3);color:${scoreCol(c.personal)}">${c.personal.toFixed(1)}</span></td>`;}
+    if(col.type==='origin')return`<td><span style="white-space:nowrap">${c.flag||''} ${c.country||''}</span></td>`;
+    if(col.type==='txt')return`<td>${v}</td>`;
+    if(typeof v==='number'&&bests[col.k]===v)cls='best';
+    let disp=v;
+    if(col.k==='rangeR')disp='~'+v;if(col.k==='clear')disp=v+' מ"מ';if(col.k==='trunk')disp=v+'L';if(col.k==='charge')disp=v+'kW';if(col.k==='power')disp=v+' כ"ס';if(col.k==='accel')disp=v+'שׂ';if(col.k==='eff')disp=v;if(col.k==='wb')disp=v+'ס"מ';if(col.k==='c1080')disp=v;
+    return`<td class="${cls}"><span class="num">${disp}</span></td>`;
+  }).join('')}</tr>`).join('');
+  document.getElementById('tableWrap').innerHTML=`<table>${head}<tbody>${body}</tbody></table>`;
+}
+function sortTable(k){if(tSort===k)tDir*=-1;else{tSort=k;tDir=(k==='accel'||k==='eff'||k==='c1080')?1:-1;}renderTable();}
+
+/* ---------- COMPARE ---------- */
+let cmp=[];
+function toggleCompare(i){const p=cmp.indexOf(i);if(p>=0)cmp.splice(p,1);else{if(cmp.length>=3){alert('אפשר להשוות עד 3 רכבים');return;}cmp.push(i);}refreshCmpButtons();renderTray();}
+function clearCompare(){cmp=[];refreshCmpButtons();renderTray();}
+function refreshCmpButtons(){CARS.forEach((c,i)=>{const b=document.getElementById('cmp-'+i);if(b){const on=cmp.includes(i);b.classList.toggle('on',on);b.innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>נבחר להשוואה':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>הוסף להשוואה';}const card=document.getElementById('car-'+i);if(card)card.classList.toggle('selected',cmp.includes(i));});}
+function renderTray(){const t=document.getElementById('tray');t.classList.toggle('show',cmp.length>0);
+  document.getElementById('trayChips').innerHTML=cmp.map(i=>`<div class="tray-chip"><span style="width:9px;height:9px;border-radius:50%;background:${brandSolid(CARS[i].hue)}"></span>${CARS[i].name}<button onclick="toggleCompare(${i})">×</button></div>`).join('');
+  document.getElementById('cmpOpen').disabled=cmp.length<2;document.getElementById('cmpOpen').style.opacity=cmp.length<2?.5:1;}
+const CMP_ROWS=[['__country','תוצרת'],['battery','סוללה'],['__chem','כימיית סוללה'],['rangeW','טווח WLTP',true],['rangeR','טווח אמיתי',true],['__winter','טווח חורף משוער',true],['clear','מרווח גחון',true],['trunk','תא מטען',true],['frunk','frunk'],['power','הספק',true],['accel','0-100 (נמוך=טוב)','lo'],['drive','הנעה'],['charge','טעינה DC',true],['c1080','10-80% דק\' (נמוך=טוב)','lo'],['eff','יעילות (נמוך=טוב)','lo'],['heat','משאבת חום'],['tow','גרירה'],['wb','בסיס גלגלים',true],['seats','מושבים'],['airbags','כריות אוויר'],['ncap','בטיחות NCAP'],['__roof','גג פנורמי'],['__screen','מסך מולטימדיה'],['__audio','מערכת שמע'],['__cam360','מצלמת 360°'],['warr','אחריות רכב'],['warrBat','אחריות סוללה']];
+function openCompare(){
+  if(cmp.length<2)return;
+  const cars=cmp.map(i=>CARS[i]);
+  const colors=cars.map(c=>brandSolid(c.hue));
+  const series=cars.map((c,i)=>({vals:c.d,color:colors[i],stroke:colors[i],fill:0.12}));
+  const legend=cars.map((c,i)=>`<div class="lg"><span class="sw" style="background:${colors[i]}"></span>${c.name}</div>`).join('');
+  // table
+  const getv=(c,k)=>{if(k==='__winter')return winter(c);if(k==='__country')return (c.flag||'')+' '+(c.country||'');if(k==='__chem')return c.feat?.chem||'—';if(k==='__roof')return c.feat?.roof||'—';if(k==='__screen')return c.feat?.screen||'—';if(k==='__audio')return c.feat?.audio||'—';if(k==='__cam360')return c.feat?.cam360||'—';return c.s[k];};
+  const rows=CMP_ROWS.map(([k,label,mode])=>{
+    let vals=cars.map(c=>getv(c,k));
+    let best=null;
+    if(mode===true||mode==='lo'){const nums=vals.filter(v=>typeof v==='number');if(nums.length)best=mode==='lo'?Math.min(...nums):Math.max(...nums);}
+    const tds=cars.map((c,i)=>{let v=vals[i];const win=(best!==null&&v===best);
+      let disp=v;if(k==='clear')disp=v+' מ"מ';if(k==='trunk')disp=v+'L';if(k==='charge')disp=v+'kW';if(k==='power')disp=v+' כ"ס';if(k==='rangeW'||k==='rangeR'||k==='__winter')disp=(k!=='rangeW'?'~':'')+v+' ק"מ';if(k==='accel')disp=v+' שׂ';if(k==='wb')disp=v+' ס"מ';if(typeof v==='number'&&k==='tow')disp=v+' ק"ג';
+      return`<td class="${win?'win':''} num">${disp}</td>`;}).join('');
+    return`<tr><td style="text-align:start">${label}</td>${tds}</tr>`;
+  }).join('');
+  const scoreRow=`<tr><td style="text-align:start;font-weight:800">ציון משוקלל (שלך)</td>${cars.map(c=>{const v=r1(wScore(c.d));const best=Math.max(...cars.map(x=>wScore(x.d)));return`<td class="${wScore(c.d)===best?'win':''}"><span class="tscore" style="background:${barColor(v)};color:#06150f">${v.toFixed(1)}</span></td>`;}).join('')}</tr>`;
+  const persRow=`<tr><td style="text-align:start;font-weight:800">הדירוג האישי שלי</td>${cars.map(c=>{const best=Math.max(...cars.map(x=>x.personal));return`<td class="${c.personal===best?'win':''}"><span class="tscore" style="background:var(--surface-3);color:${scoreCol(c.personal)}">${c.personal.toFixed(1)}</span></td>`;}).join('')}</tr>`;
+  document.getElementById('cmpBody').innerHTML=
+    `<div class="cmp-radar">${radar(series,300,{labels:true,fs:11})}</div>
+     <div class="cmp-legend">${legend}</div>
+     <div class="cmp-table"><table><thead><tr><th style="text-align:start">פרמטר</th>${cars.map(c=>`<th>${c.name}</th>`).join('')}</tr></thead>
+     <tbody>${scoreRow}${persRow}${rows}</tbody></table></div>
+     <div class="chart-note" style="margin-top:14px">ירוק = הערך הטוב ביותר בכל שורה. הציון המשוקלל מגיב למשקלים שכיווננת למעלה.</div>`;
+  document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden';
+}
+function closeCompare(){document.getElementById('overlay').classList.remove('show');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCompare();});
+
+/* ---------- RECOMPUTE (on slider) ---------- */
+function recompute(){
+  renderWinner();renderRank();
+  CARS.forEach((c,i)=>{const el=document.querySelector('.cardw[data-idx="'+i+'"]');if(el){const v=r1(wScore(c.d));el.textContent=v.toFixed(1);el.style.color=scoreCol(wScore(c.d));}});
+  renderTable(); // table shows weighted score column + may be sorted by it
+}
+
+/* ---------- INIT ---------- */
+renderInsights();renderSliders();renderWinner();renderRank();renderChartTabs();renderChart();renderChips();renderCards();renderTable();renderTray();
+
+/* progress bar */
+const prog=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;const sc=h.scrollTop/(h.scrollHeight-h.clientHeight);prog.style.width=(sc*100)+'%';},{passive:true});
+
+/* fade + animate bars on view */
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll?.('.dbar').forEach(b=>{if(!b.style.width)b.style.width=b.dataset.w+'%';});io.unobserve(e.target);}});},{threshold:.1});
+document.querySelectorAll('.fade').forEach(el=>io.observe(el));
+// animate ranking + chart bars shortly after load
+setTimeout(()=>{document.querySelectorAll('.cbar-fill').forEach(b=>{});},100);
+</script>
+</body>
+</html>
